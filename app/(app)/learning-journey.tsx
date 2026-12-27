@@ -686,7 +686,7 @@ function JourneyDetail({
   );
 }
 export default function LearningJourney() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, goal, outline } = useLocalSearchParams<{ id?: string; goal?: string; outline?: string }>();
   const router = useRouter();
   const { session } = useAuth();
   const { t } = useTranslation();
@@ -721,7 +721,9 @@ export default function LearningJourney() {
           />
         ) : (
           <StudySetup
-            key={session.uid}
+            key={`${session.uid}:${goal ?? ''}`}
+            suggestedGoal={goal?.slice(0, 120)}
+            suggestedInstructions={outline?.slice(0, 400)}
             owner={session.uid}
             onOpen={(jid) =>
               router.replace({

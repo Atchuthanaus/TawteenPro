@@ -93,7 +93,7 @@ export function StatusBadge({
       <AppText
         variant="caption"
         weight="600"
-        numberOfLines={1}
+
         style={[styles.badgeLabel, { color: palette.fg }]}>
         {label}
       </AppText>
@@ -281,7 +281,7 @@ export function StatCard({
       <AppText
         variant="caption"
         muted
-        numberOfLines={2}
+
         style={{ textAlign: locale.textAlignStart }}>
         {label}
       </AppText>
@@ -342,14 +342,14 @@ export function FeatureCard({
       <AppText
         variant="body"
         weight="700"
-        numberOfLines={2}
+
         style={{ textAlign: locale.textAlignStart }}>
         {title}
       </AppText>
       <AppText
         variant="caption"
         muted
-        numberOfLines={3}
+
         style={[styles.featureDesc, { textAlign: locale.textAlignStart }]}>
         {description}
       </AppText>
@@ -409,7 +409,7 @@ export function QuickActionCard({
         <AppText
           variant="caption"
           muted
-          numberOfLines={2}
+
           style={{ textAlign: locale.textAlignStart }}>
           {description}
         </AppText>
@@ -505,7 +505,7 @@ export function LessonCard({
           <AppText
             variant="caption"
             muted
-            numberOfLines={2}
+
             style={{ textAlign: locale.textAlignStart }}>
             {subtitle}
           </AppText>
@@ -701,12 +701,13 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    minWidth: 110,
+    minWidth: 0,
     borderRadius: masariRadii.lg,
     borderWidth: 1,
     borderColor: masariColors.border,
     backgroundColor: masariColors.surface,
-    padding: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     gap: 6,
   },
   statIconWrap: {

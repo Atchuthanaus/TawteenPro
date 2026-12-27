@@ -1,4 +1,5 @@
 import { Redirect, Stack } from 'expo-router';
+import { WorkspaceTour } from '@/features/home/WorkspaceTour';
 import React, { useEffect } from 'react';
 
 import { resolveRouteRedirect, useAuth } from '@/features';
@@ -30,11 +31,11 @@ export default function ProtectedAppGroupLayout(): React.JSX.Element | null {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <><Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ animation: 'none' }} />
       <Stack.Screen name="profile" options={{ animation: 'none' }} />
       <Stack.Screen name="photo" />
       <Stack.Screen name="assistant" />
-    </Stack>
+    </Stack>{sessionUid && <WorkspaceTour key={sessionUid} owner={sessionUid} />}</>
   );
 }

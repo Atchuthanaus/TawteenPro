@@ -1,4 +1,4 @@
-import { isApiBaseUrlConfigured } from '@/config/env';
+import { isApiBaseUrlConfigured, publicConfig } from '@/config/env';
 import { apiClient } from '@/services/apiClient';
 import {
   validateBackendGoogleSessionResponse,
@@ -32,6 +32,8 @@ export const authApi = {
     >('/api/v1/auth/google/session', {
       method: 'POST',
       skipAuth: true,
+      // Allow for Cloud Run cold starts during the initial session exchange.
+      timeoutMs: Math.max(publicConfig.apiTimeoutMs, 60_000),
       appLanguage,
       headers: {
         Authorization: `Bearer ${firebaseIdToken}`,

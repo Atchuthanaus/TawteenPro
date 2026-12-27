@@ -55,6 +55,9 @@ function CareerAssistantConversationScreen(): React.JSX.Element {
   }] : [])];
 
   const [inputText, setInputText] = useState(params.prompt?.slice(0, 4000) ?? '');
+  const [draftHeight, setDraftHeight] = useState(48);
+  const [composerFocused, setComposerFocused] = useState(false);
+  const [focusOnReturn, setFocusOnReturn] = useState(false);
   const [showResources, setShowResources] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
@@ -95,7 +98,7 @@ function CareerAssistantConversationScreen(): React.JSX.Element {
   if (chat.panel === 'voice' && chat.thread) {
     const id = chat.thread.id;
     return <SafeAreaView style={styles.safeArea}><GuidanceVoice threadId={id} language={locale.language}
-      onExit={() => { chat.setPanel('chat'); void chat.open(id); }} /></SafeAreaView>;
+      onExit={(typeMessage = false) => { setFocusOnReturn(typeMessage); chat.setPanel('chat'); void chat.open(id); }} /></SafeAreaView>;
   }
 
   return (
@@ -314,10 +317,19 @@ function CareerAssistantConversationScreen(): React.JSX.Element {
         </ScrollView>
 
         {showAttachments && <GuidanceFiles key={chat.thread.id} threadId={chat.thread.id} language={locale.language} />}
-        <View style={[styles.composerBar, { flexDirection: rowDir }]}>
-          <TouchTarget accessibilityRole="button" accessibilityState={{ expanded: showAttachments }} accessibilityLabel={locale.isRTL ? 'المرفقات' : 'Attachments'} onPress={() => setShowAttachments(v => !v)}><Ionicons name="attach-outline" size={24} color={masariColors.primary} /></TouchTarget>
-          <TouchTarget accessibilityRole="button" accessibilityLabel={t('home.guidanceVoice')} disabled={!chat.thread || assistantSending} onPress={()=>chat.setPanel('voice')}><Ionicons name="mic-outline" size={22} color={masariColors.primary}/></TouchTarget>
+        <View style={[styles.composerBar, { flexDirection: rowDir }, composerFocused && styles.composerFocused]}>
+          <TouchTarget accessibilityLabel={locale.isRTL ? 'المرفقات' : 'Attachments'}
+            accessibilityState={{ expanded: showAttachments }} onPress={() => setShowAttachments(v => !v)}
+            style={[styles.toolButton, showAttachments && styles.toolSelected]}>
+            <Ionicons name={showAttachments ? 'close' : 'add'} size={23} color={masariColors.primary} />
+          </TouchTarget>
           <TextInput
+            autoFocus={focusOnReturn}
+            accessibilityLabel={t('home.aiGuidePlaceholder')}
+            onFocus={() => { setFocusOnReturn(false); setComposerFocused(true); }}
+            onBlur={() => setComposerFocused(false)}
+            onContentSizeChange={({ nativeEvent }) => setDraftHeight(Math.ceil(nativeEvent.contentSize.height))}
+            underlineColorAndroid="transparent"
             value={inputText}
             onChangeText={setInputText}
             placeholder={t('home.aiGuidePlaceholder')}
@@ -330,6 +342,7 @@ function CareerAssistantConversationScreen(): React.JSX.Element {
             style={[
               styles.composerInput,
               {
+                height: inputText ? Math.min(120, Math.max(48, draftHeight)) : 48,
                 textAlign: locale.textAlignStart,
                 writingDirection: locale.direction,
                 fontFamily: resolveSansFontFamily('400', locale.isRTL),
@@ -337,27 +350,12 @@ function CareerAssistantConversationScreen(): React.JSX.Element {
             ]}
           />
           <TouchTarget
-            accessibilityRole="button"
-            accessibilityLabel={t('home.aiAssistantSend')}
-            disabled={assistantSending || !inputText.trim()}
-            onPress={handleSend}
-            style={[
-              styles.sendBtn,
-              assistantSending || !inputText.trim()
-                ? styles.sendBtnDisabled
-                : null,
-            ]}>
-            {assistantSending ? (
-              <ActivityIndicator size="small" color={masariColors.white} />
-            ) : (
-              <Ionicons
-                name="send"
-                size={16}
-                color={masariColors.white}
-                style={
-                  locale.isRTL ? { transform: [{ scaleX: -1 }] } : undefined
-                }
-              />
+            accessibilityLabel={inputText.trim() ? t('home.aiAssistantSend') : t('home.guidanceVoice')}
+            disabled={assistantSending}
+            onPress={inputText.trim() ? handleSend : () => chat.setPanel('voice')}
+            style={styles.sendBtn}>
+            {assistantSending ? <ActivityIndicator size="small" color="white" /> : (
+              <Ionicons name={inputText.trim() ? 'arrow-up' : 'pulse'} size={24} color="white" />
             )}
           </TouchTarget>
         </View>
@@ -515,37 +513,30 @@ const styles = StyleSheet.create({
     color: masariColors.error,
   },
   composerBar: {
-    paddingHorizontal: masariLayout.screenPaddingX,
-    paddingVertical: 10,
+    marginHorizontal: masariLayout.screenPaddingX,
+    marginVertical: 8,
+    padding: 4,
+    alignItems: 'center',
     backgroundColor: masariColors.surface,
-    borderTopWidth: 1,
-    borderTopColor: masariColors.border,
-    alignItems: 'flex-end',
-    gap: 10,
+    borderWidth: 1,
+    borderColor: masariColors.borderStrong,
+    borderRadius: 30,
   },
+  composerFocused: { borderColor: '#82adff' },
   composerInput: {
     flex: 1,
-    minHeight: 42,
-    maxHeight: 110,
-    backgroundColor: masariColors.background,
-    borderRadius: masariRadii.lg,
-    borderWidth: 1,
-    borderColor: masariColors.border,
-    paddingHorizontal: 14,
+    minWidth: 0,
+    paddingHorizontal: 10,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: 16,
+    lineHeight: 22,
     color: masariColors.textPrimary,
+    textAlignVertical: 'center',
   },
+  toolButton: { borderRadius: masariRadii.pill, backgroundColor: masariColors.surfaceSubtle },
+  toolSelected: { backgroundColor: masariColors.softSage },
   sendBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: masariColors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  sendBtnDisabled: {
-    opacity: 0.45,
+    borderRadius: masariRadii.pill,
+    backgroundColor: '#3268c9',
   },
 });

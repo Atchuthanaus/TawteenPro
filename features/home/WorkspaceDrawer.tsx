@@ -50,7 +50,7 @@ export const MUSTAQBALI_NAV_GROUPS: readonly DrawerNavGroup[] = [
     items: [
       { key: 'learning', labelKey: 'mustaqbali.nav.learning', icon: 'book-outline', tab: 'learning' },
       { key: 'communication', labelKey: 'mustaqbali.nav.communication', icon: 'chatbox-ellipses-outline', route: '/(app)/communication' },
-      { key: 'workplaceLab', labelKey: 'mustaqbali.nav.workplaceLab', icon: 'briefcase-outline', planned: true },
+      { key: 'workplaceLab', labelKey: 'mustaqbali.nav.workplaceLab', icon: 'briefcase-outline', route: '/(app)/workplace-lab' },
       { key: 'interviews', labelKey: 'mustaqbali.nav.interviews', icon: 'mic-outline', route: '/(app)/interviews' },
       { key: 'retention', labelKey: 'mustaqbali.nav.retention', icon: 'refresh-outline', route: '/(app)/skill-retention' },
       { key: 'careerBranding', labelKey: 'mustaqbali.nav.careerBranding', icon: 'ribbon-outline', route: '/(app)/career-branding' },
@@ -67,9 +67,9 @@ export const MUSTAQBALI_NAV_GROUPS: readonly DrawerNavGroup[] = [
   {
     groupKey: 'mustaqbali.groups.engagement',
     items: [
-      { key: 'careerPlay', labelKey: 'mustaqbali.nav.careerPlay', icon: 'game-controller-outline', planned: true },
-      { key: 'rewards', labelKey: 'mustaqbali.nav.rewards', icon: 'trophy-outline', planned: true },
-      { key: 'virtualWorkspace', labelKey: 'mustaqbali.nav.virtualWorkspace', icon: 'desktop-outline', planned: true },
+      { key: 'careerPlay', labelKey: 'mustaqbali.nav.careerPlay', icon: 'game-controller-outline', route: '/(app)/career-play' },
+      { key: 'rewards', labelKey: 'mustaqbali.nav.rewards', icon: 'trophy-outline', route: '/(app)/rewards' },
+      { key: 'virtualWorkspace', labelKey: 'mustaqbali.nav.virtualWorkspace', icon: 'desktop-outline', route: '/(app)/virtual-workspace' },
       { key: 'skillsPassport', labelKey: 'mustaqbali.nav.skillsPassport', icon: 'id-card-outline', route: '/(app)/skills-passport' },
       { key: 'progress', labelKey: 'mustaqbali.nav.progress', icon: 'bar-chart-outline', route: '/(app)/progress' },
     ],
@@ -304,7 +304,6 @@ export function WorkspaceDrawer({
                           <AppText
                             variant="bodySmall"
                             weight={active ? '700' : '600'}
-                            numberOfLines={1}
                             style={[
                               styles.flexOne,
                               {

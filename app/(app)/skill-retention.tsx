@@ -9,6 +9,7 @@ import {
   AppHeader,
   AppText,
   EmptyState,
+  FilterChip,
   ErrorState,
   LessonCard,
   LoadingSkeleton,
@@ -17,6 +18,7 @@ import {
   SectionHeader,
   StatusBadge,
 } from '@/components/ui';
+import { ReviewControls } from '@/components/StudentReminderControls';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { lessonRoute } from '@/features/learning/lessonNavigation';
 import { MaterialLinks } from '@/features/learning/MaterialLinks';
@@ -37,7 +39,9 @@ export default function SkillRetentionScreen(): React.JSX.Element {
     queryFn: learningApi.list,
     enabled: !!owner,
   });
-  const firstId = journeysQuery.data?.journeys[0]?.journey_id;
+  const [selectedJourney, selectJourney] = useState('');
+  const journeys = journeysQuery.data?.journeys;
+  const firstId = journeys?.find(j => j.journey_id === selectedJourney)?.journey_id ?? journeys?.[0]?.journey_id;
   const detailQuery = useQuery({
     queryKey: ['study', owner, firstId],
     queryFn: () => learningApi.get(firstId!),
@@ -88,11 +92,12 @@ export default function SkillRetentionScreen(): React.JSX.Element {
           <View style={styles.noticeBox}>
             <Ionicons name="information-circle-outline" size={16} color={masariColors.warning} />
             <AppText variant="caption" muted style={[styles.flexOne, { textAlign: locale.textAlignStart }]}>
-              {t('mustaqbali.retention.scheduleNotice')}
+              {locale.isRTL ? 'اختر درساً مكتملاً للمراجعة بعد يوم. بعد كل مراجعة تزيد الفواصل إلى ٣ ثم ٧ ثم ١٤ ثم ٣٠ ثم ٦٠ يوماً. يمكنك تفعيل التنبيهات في الإعدادات.' : 'Schedule a completed lesson for tomorrow. Mark it reviewed when due to revisit it after 3, 7, 14, 30, then 60 days. Turn on optional alerts in Settings.'}
             </AppText>
           </View>
         </View>
 
+        {journeys && journeys.length > 1 && <View style={{ flexDirection: locale.rowDirection, gap: 6, flexWrap: 'wrap' }}>{journeys.map(j => <FilterChip key={j.journey_id} label={j.career_goal} selected={j.journey_id === firstId} onPress={() => selectJourney(j.journey_id)} />)}</View>}
         <SearchBar
           value={search}
           onChangeText={setSearch}
@@ -124,8 +129,8 @@ export default function SkillRetentionScreen(): React.JSX.Element {
                 <SectionHeader title={t('mustaqbali.retention.completedTopics')} />
                 <View style={styles.listGap}>
                   {completedLessons.map((tp, idx) => (
+                    <View key={tp.id} style={styles.materialCard}>
                     <LessonCard
-                      key={tp.id}
                       lessonNumber={idx + 1}
                       title={tp.title}
                       subtitle={tp.outcome}
@@ -134,6 +139,8 @@ export default function SkillRetentionScreen(): React.JSX.Element {
                       statusLabel={t('study.refreshConceptAction')}
                       onPress={() => router.push(lessonRoute(detail.journey_id, tp.id))}
                     />
+                    <ReviewControls owner={owner} journey={detail.journey_id} topic={tp.id} />
+                    </View>
                   ))}
                 </View>
               </View>

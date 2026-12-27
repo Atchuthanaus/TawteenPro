@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createCvClient, parseTerms } from '../features/branding/cvClient.ts';
+import { portfolioText } from '../features/branding/portfolio.ts';
+import type { ApiRequestOptions } from '../types/api.ts';
+import type { MasariStudentProfile } from '../types/onboarding.ts';
+
+test('tailoring sends only the selected role and normalized terms; exports refer to the revised version, never the original', async () => {
+  const calls: [string, ApiRequestOptions | undefined][] = [];
+  const cv = createCvClient({ async request<T>(path: string, options?: ApiRequestOptions) {
+    calls.push([path, options]);
+    return (path.endsWith('/versions') ? { version_id: 'v 2' } : { export_id: 'export/2' }) as T;
+  } });
+  const terms = parseTerms(' SQL، Python\nSQL,  ');
+  const result = await cv.tailor('cv/1', ' Analyst ', terms);
+  for (const format of ['pdf', 'docx'] as const) {
+    assert.equal(await cv.export('cv/1', result.version_id, format), '/api/v1/cvs/cv%2F1/exports/export%2F2');
+  }
+  assert.deepEqual(calls, [
+    ['/api/v1/cvs/cv%2F1/versions', { method: 'POST', body: { target_role: 'Analyst', required_terms: ['SQL', 'Python'] } }],
+    ['/api/v1/cvs/cv%2F1/versions/v%202/export/pdf', { method: 'POST' }],
+    ['/api/v1/cvs/cv%2F1/versions/v%202/export/docx', { method: 'POST' }],
+  ]);
+});
+
+test('reading or proposing evidence does not approve it; a decision targets one proposal', async () => {
+  const calls: [string, ApiRequestOptions | undefined][] = [];
+  const cv = createCvClient({ async request<T>(path: string, options?: ApiRequestOptions) { calls.push([path, options]); return {} as T; } });
+  await cv.evidence('doc'); await cv.propose('doc'); await cv.decide('p/1', 'rejected');
+  assert.deepEqual(calls, [
+    ['/api/v1/cvs/doc/evidence', undefined], ['/api/v1/cvs/doc/evidence/review', { method: 'POST' }],
+    ['/api/v1/cvs/evidence/p%2F1', { method: 'PATCH', body: { approval_status: 'rejected' } }],
+  ]);
+});
+
+test('private portfolio includes previewed sections but omits identifiers, contacts, and document links', () => {
+  const profile = { full_name: 'Student', additional_information: 'Research interests', institution: 'University', field_of_study: 'IT', skills: ['SQL'], projects: ['Catalogue'],
+    employment_experience: [{ role_title: 'Intern', organization: 'Clinic' }], email: 'private@example.org', phone_number: 'secret', cv_document_ids: ['sensitive-id'], profile_photo_url: 'sensitive-url' } as unknown as MasariStudentProfile;
+  const text = portfolioText(profile, { education: '', skills: 'Skills', experience: 'Experience', projects: 'Projects' });
+  assert.equal(text, 'Student\n\nUniversity · IT\n\nResearch interests\n\nSkills\n• SQL\n\nExperience\n• Intern · Clinic\n\nProjects\n• Catalogue');
+});

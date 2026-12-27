@@ -79,7 +79,7 @@ export const masariLayout = {
   sectionGap: 24,
   cardPadding: 20,
   buttonHeight: 48,
-  buttonHeightCompact: 42,
+  buttonHeightCompact: 48,
   inputHeight: 48,
   headerHeight: 60,
   bottomNavHeight: 64,

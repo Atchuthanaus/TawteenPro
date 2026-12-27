@@ -14,6 +14,9 @@ import {
   SecondaryButton,
   StatusBadge,
 } from '@/components/ui';
+import { useAuth } from '@/features';
+import { CvWorkspace } from '@/features/branding/CvWorkspace';
+import { PortfolioExport } from '@/features/branding/PortfolioExport';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { homepageApi } from '@/services/homepageApi';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
@@ -22,10 +25,15 @@ import { masariColors, masariRadii, masariShadows, resolveSansFontFamily } from 
 type BrandingTab = 'resume' | 'linkedin' | 'cover' | 'portfolio';
 
 export default function CareerBrandingScreen(): React.JSX.Element {
+  const { session } = useAuth();
+  return session ? <BrandingContent key={session.uid} owner={session.uid} /> : <View />;
+}
+
+function BrandingContent({ owner }: { owner: string }): React.JSX.Element {
   const { t } = useTranslation('common');
   const locale = useAppLocale();
   const router = useRouter();
-  const profile = useStudentWorkspaceStore((s) => s.profile);
+  const profile = useStudentWorkspaceStore((s) => s.ownerUid === owner ? s.profile : null);
   const openProfileDestination = useStudentWorkspaceStore((s) => s.openProfileDestination);
 
   const [tab, setTab] = useState<BrandingTab>('resume');
@@ -174,9 +182,12 @@ export default function CareerBrandingScreen(): React.JSX.Element {
               }}
             />
 
-            <AppText variant="caption" muted style={{ textAlign: locale.textAlignStart }}>
-              {t('mustaqbali.branding.exportNotice')}
-            </AppText>
+            {tab === 'portfolio' ? <PortfolioExport profile={profile} /> : (
+              <CvWorkspace owner={owner} initialRole={targetRole} manage={() => {
+                openProfileDestination({ section: 'documents', edit: false });
+                router.replace('/(app)');
+              }} />
+            )}
           </View>
         )}
 

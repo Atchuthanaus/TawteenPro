@@ -65,7 +65,11 @@ export function StudySetup({
   owner,
   onOpen,
   initial,
+  suggestedGoal,
+  suggestedInstructions,
 }: {
+  suggestedGoal?: string;
+  suggestedInstructions?: string;
   owner: string;
   onOpen: (id: string) => void;
   initial?: Detail;
@@ -108,7 +112,7 @@ export function StudySetup({
   );
   const [customize, setCustomize] = useState(false);
   const [step, setStep] = useState(0);
-  const [goal, goalSet] = useState(initial?.career_goal ?? '');
+  const [goal, goalSet] = useState(initial?.career_goal ?? suggestedGoal ?? '');
   const [level, setLevel] = useState(
     initial?.preferences.proficiency ?? 'beginner',
   );
@@ -144,7 +148,7 @@ export function StudySetup({
     String(initial?.preferences.daily_hours ?? 1),
   );
   const [instructions, setInstructions] = useState(
-    initial?.preferences.instructions ?? '',
+    initial?.preferences.instructions ?? suggestedInstructions ?? '',
   );
   const split = (s: string) =>
     s

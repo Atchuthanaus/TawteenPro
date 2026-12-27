@@ -21,6 +21,7 @@ import {
   TouchTarget,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/context/AuthContext';
+import { forEducation } from './educationFit';
 import { MUSTAQBALI_NAV_GROUPS } from '@/features/home/WorkspaceDrawer';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { learningApi } from '@/services/learningApi';
@@ -46,6 +47,7 @@ export function WorkspaceSearchModal({
   const [query, setQuery] = useState('');
   const setActiveTab = useStudentWorkspaceStore((s) => s.setActiveTab);
   const openExploreDestination = useStudentWorkspaceStore((s) => s.openExploreDestination);
+  const level=useStudentWorkspaceStore(s=>s.profile?.education_level);
   const recommendedOpportunities = useStudentWorkspaceStore(
     (s) => s.recommendedOpportunities,
   );
@@ -72,14 +74,14 @@ export function WorkspaceSearchModal({
 
   const matchingOpportunities = useMemo(() => {
     if (!q) return [];
-    return recommendedOpportunities
+    return forEducation(recommendedOpportunities,level)
       .filter((opp) =>
         `${opp.title} ${opp.organization ?? ''} ${opp.location ?? ''}`
           .toLowerCase()
           .includes(q),
       )
       .slice(0, 5);
-  }, [q, recommendedOpportunities]);
+  }, [q, recommendedOpportunities,level]);
 
   const hasAny =
     matchingModules.length > 0 ||

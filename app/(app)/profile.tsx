@@ -56,7 +56,7 @@ export function StudentProfilePane({
     voice?: string;
     edit?: string;
   }>();
-  const { session, syncOnboardingProgress, signOut, isSigningOut } = useAuth();
+  const { session, syncOnboardingProgress } = useAuth();
   const userUid = session?.uid ?? null;
 
   const profile = useStudentWorkspaceStore((s) => s.profile);
@@ -304,15 +304,6 @@ export function StudentProfilePane({
               ? t('onboarding.manualEditTitle')
               : t('profileView.pageTitle')
           }
-          onBack={() => {
-            if (isEditing) {
-              toggleEditing(false);
-            } else {
-              setActiveTab('home');
-              router.replace('/(app)');
-            }
-          }}
-          backLabel={t('profile.backToHome')}
         />
       ) : null}
 
@@ -804,16 +795,6 @@ export function StudentProfilePane({
 
                 </> : null}
 
-                {/* Sign Out */}
-                <SecondaryButton
-                  label={isSigningOut ? t('auth.signingOut') : t('auth.signOut')}
-                  icon="log-out-outline"
-                  loading={isSigningOut}
-                  disabled={documentsBusy}
-                  onPress={() => {
-                    void signOut();
-                  }}
-                />
               </View>
             )}
           </>

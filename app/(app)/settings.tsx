@@ -10,6 +10,8 @@ import {
   ScreenContainer,
   SecondaryButton,
 } from '@/components/ui';
+import { WorkspaceTour } from '@/features/home/WorkspaceTour';
+import { ReminderSettings } from '@/components/StudentReminderControls';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { usePreferencesStore } from '@/store/usePreferencesStore';
@@ -21,11 +23,12 @@ export default function SettingsScreen(): React.JSX.Element {
   const { t } = useTranslation('common');
   const locale = useAppLocale();
   const router = useRouter();
-  const { signOut, isSigningOut } = useAuth();
+  const { session, signOut, isSigningOut } = useAuth();
   const profile = useStudentWorkspaceStore((s) => s.profile);
   const appLanguage = usePreferencesStore((s) => s.appLanguage);
   const setAppLanguage = usePreferencesStore((s) => s.setAppLanguage);
   const [switching, setSwitching] = useState(false);
+  const [tour, setTour] = useState(false);
 
   const handleLanguageChange = async (nextLang: AppLanguage) => {
     if (switching || appLanguage === nextLang) return;
@@ -74,6 +77,10 @@ export default function SettingsScreen(): React.JSX.Element {
             />
           </View>
         </View>
+
+        <SecondaryButton icon="help-circle-outline" label={locale.isRTL ? 'عرض جولة مساري' : 'Show the Masari guide'} onPress={() => setTour(true)} />
+        {tour && session && <WorkspaceTour replay owner={session.uid} onClose={() => setTour(false)} />}
+        {session && <View style={[styles.card, masariShadows.card]}><ReminderSettings owner={session.uid} /></View>}
 
         <View style={[styles.card, masariShadows.card]}>
           <AppText variant="subtitle" weight="700" style={{ textAlign: locale.textAlignStart }}>

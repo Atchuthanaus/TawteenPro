@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { homepageApi } from '@/services/homepageApi';
+import { NafisProgrammes } from '@/features/home/OpportunityTools';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii, masariShadows, resolveSansFontFamily } from '@/styles/tokens';
 
@@ -59,6 +60,7 @@ export default function NafisNavigatorScreen(): React.JSX.Element {
       />
 
       <View style={styles.body}>
+        <NafisProgrammes />
         <View style={[styles.heroCard, masariShadows.elevated]}>
           <View style={[styles.rowBetween, { flexDirection: locale.rowDirection }]}>
             <StatusBadge tone="primary" icon="shield-checkmark-outline" label={t('mustaqbali.nafis.title')} />

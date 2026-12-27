@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  Linking,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -13,7 +12,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   AppText,
-  CourseCard,
+  SecondaryButton,
   EmptyState,
   ErrorState,
   FeatureCard,
@@ -31,6 +30,7 @@ import { learningApi } from '@/services/learningApi';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii, masariShadows } from '@/styles/tokens';
 
+import { suggestedPlans } from './suggestedPlans';
 import { useLearningCopy } from './learningCopy';
 import { taskProgress } from './learningProgress';
 import { lessonRoute, overviewRoute, nextLesson, primaryJourney } from './lessonNavigation';
@@ -43,7 +43,8 @@ export function LearningTabExperience(): React.JSX.Element {
   const { t } = useTranslation();
   const locale = useAppLocale();
   const theme = useAppTheme();
-  const recommendedCourses = useStudentWorkspaceStore((s) => s.recommendedCourses);
+  const profile = useStudentWorkspaceStore((s) => s.ownerUid === owner ? s.profile : null);
+  const plans = suggestedPlans(profile, locale.isRTL);
 
   const query = useQuery({
     queryKey: ['study-journeys', owner],
@@ -115,6 +116,17 @@ export function LearningTabExperience(): React.JSX.Element {
           onRefresh={() => void query.refetch()}
         />
       }>
+      {plans.length > 0 && <View style={styles.section}>
+        <SectionHeader title={locale.isRTL ? 'خطط مقترحة لك' : 'Course plans for you'} />
+        <AppText muted>{locale.isRTL ? 'بناءً على تعليمك واختياراتك. راجع الخطة قبل إنشاء الدورة.' : 'Based on your education and choices. Review a plan before creating the course.'}</AppText>
+        {plans.map(plan => <FeatureCard key={plan.key} icon="school-outline" tone="primary" title={plan.goal} description={plan.steps.join(' · ')} actionLabel={locale.isRTL ? 'راجع الخطة' : 'Review plan'} onPress={()=>router.push({pathname:'/(app)/learning-journey',params:{goal:plan.goal,outline:plan.steps.join('; ')}})} />)}
+      </View>}
+      <View style={styles.section}>
+        <SectionHeader title={locale.isRTL ? 'أدوات التعلم' : 'Learning tools'} />
+        <SecondaryButton icon="map-outline" label={locale.isRTL ? 'مسارات التعلم' : 'Learning paths'} onPress={() => router.push('/(app)/learning-path')} />
+        <SecondaryButton icon="book-outline" label={locale.isRTL ? 'درس مجاني' : 'Free lesson'} onPress={() => router.push('/(app)/free-lesson')} />
+        <SecondaryButton icon="videocam-outline" label={locale.isRTL ? 'استوديو المحاضرات' : 'Lecture Studio'} onPress={() => router.push('/(app)/lecture-studio')} />
+      </View>
       {query.isPending ? (
         <LoadingSkeleton rows={3} />
       ) : query.isError ? (
@@ -410,36 +422,6 @@ export function LearningTabExperience(): React.JSX.Element {
             </View>
           ) : null}
 
-          {recommendedCourses.length > 0 ? (
-            <View style={styles.section}>
-              <SectionHeader title={t('study.recommendedCoursesTitle')} />
-              <View style={styles.listGap}>
-                {recommendedCourses.slice(0, 4).map((course) => (
-                  <CourseCard
-                    key={course.id}
-                    title={course.title}
-                    category={course.category}
-                    provider={course.provider}
-                    description={course.description}
-                    reason={
-                      locale.language === 'ar'
-                        ? course.reason_ar
-                        : course.reason_en
-                    }
-                    statusLabel={t('home.verifiedLabel')}
-                    actionLabel={t('home.openCourseAction')}
-                    onPress={() => {
-                      if (course.url && course.url.startsWith('https://')) {
-                        void Linking.openURL(course.url);
-                      } else {
-                        router.push('/(app)/learning-journey');
-                      }
-                    }}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
         </>
       )}
     </ScrollView>

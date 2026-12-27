@@ -119,7 +119,7 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
                   English
                 </AppText>
                 <AppText variant="caption" style={styles.optionSub}>
-                  Continue in English (LTR)
+                  Use Masari in English
                 </AppText>
               </View>
               <View
@@ -154,7 +154,7 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
                   العربية
                 </AppText>
                 <AppText variant="caption" style={styles.optionSub}>
-                  المتابعة باللغة العربية (RTL)
+                  استخدم مساري باللغة العربية
                 </AppText>
               </View>
               <View

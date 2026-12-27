@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StudentProfilePane } from '@/app/(app)/profile';
 import { WorkspaceTab } from '@/components/ui/WorkspaceTab';
+import { forEducation } from './educationFit';
 import { applicationLinkFor, selectHomeOpportunityFeed } from '@/features/home/opportunityFeed';
 import { LearningTabExperience } from '@/features/learning/LearningTabExperience';
 import { WorkspaceHeader, WorkspaceNavigation } from '@/features/home/WorkspaceNavigation';
@@ -25,7 +26,6 @@ import {
   CourseCard,
   EmptyState,
   ErrorState,
-  FeatureCard,
   FilterChip,
   IconButton,
   LoadingSkeleton,
@@ -107,9 +107,11 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
 
   const profile = useStudentWorkspaceStore((s) => s.profile);
   const cvDocuments = useStudentWorkspaceStore((s) => s.cvDocuments);
-  const recommendedOpportunities = useStudentWorkspaceStore(
+  const unfiltered = useStudentWorkspaceStore(
     (s) => s.recommendedOpportunities,
   );
+  const level = profile?.education_level;
+  const recommendedOpportunities = useMemo(() => forEducation(unfiltered, level), [unfiltered,level]);
   const liveOpportunities = useStudentWorkspaceStore((s) => s.opportunities);
   const savedOpportunities = useStudentWorkspaceStore(
     (s) => s.savedOpportunities,
@@ -234,7 +236,8 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setCategoryFilter] =
     useState<ExploreCategoryKey>('all');
-  const research = useStudentWorkspaceStore((s) => s.research);
+  const rawResearch = useStudentWorkspaceStore((s) => s.research);
+  const research = useMemo(() => ({...rawResearch, items:forEducation(rawResearch.items,level)}),[rawResearch,level]);
   const ownerUid = useStudentWorkspaceStore((s) => s.ownerUid);
   const researchAvailable = Boolean(userUid && ownerUid === userUid && research.items.length);
   const categoryFilter = exploreSavedOnly ? 'saved' : selectedCategory === 'saved' || (selectedCategory === 'specialist' && !researchAvailable) ? 'all' : selectedCategory;
@@ -527,7 +530,7 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
     <SafeAreaView
       edges={['top', 'bottom', 'left', 'right']}
       style={styles.safeArea}>
-      <WorkspaceHeader firstName={firstName} onNotificationsPress={() => setNotifModalOpen(true)} hasUnreadNotifications={unreadNotifCount > 0} />
+      <WorkspaceHeader onNotificationsPress={() => setNotifModalOpen(true)} hasUnreadNotifications={unreadNotifCount > 0} />
 
       <View style={styles.workspaceStage}>
         {/* 1. HOME TAB — Personal Career Command Centre (ZERO profile completion widgets) */}
@@ -599,7 +602,7 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
                   onPress={() => router.push({ pathname: '/(app)/guidance', params: { mode: 'text' } })}
                   style={[styles.heroGoldBtn, { flexDirection: rowDir }]}>
                   <Ionicons name="sparkles" size={16} color="#102A43" />
-                  <AppText variant="bodySmall" weight="700" style={{ color: '#102A43' }}>
+                  <AppText variant="bodySmall" weight="700" style={{ color: '#102A43', flexShrink: 1, textAlign: 'center' }}>
                     {t('mustaqbali.dashboard.askCoach')}
                   </AppText>
                 </TouchTarget>
@@ -609,7 +612,7 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
                   onPress={() => router.push('/(app)/roadmap')}
                   style={[styles.heroGhostBtn, { flexDirection: rowDir }]}>
                   <Ionicons name="map-outline" size={16} color={masariColors.white} />
-                  <AppText variant="bodySmall" weight="700" style={{ color: masariColors.white }}>
+                  <AppText variant="bodySmall" weight="700" style={{ color: masariColors.white, flexShrink: 1, textAlign: 'center' }}>
                     {t('mustaqbali.dashboard.openRoadmap')}
                   </AppText>
                 </TouchTarget>
@@ -664,73 +667,6 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
                 label={locale.isRTL ? 'افتح مساحة التعلم' : 'Open Learning'}
                 onPress={() => switchTab('learning')}
               />
-            </View>
-
-            {/* SECTION 2B: QUICK AI TOOLS */}
-            <View style={styles.sectionBlock}>
-              <SectionHeader title={t('home.quickToolsTitle')} />
-              <View style={[styles.toolsGrid, { flexDirection: rowDir }]}>
-                <View style={styles.toolCell}>
-                  <FeatureCard
-                    icon="chatbubbles-outline"
-                    tone="primary"
-                    title={t('home.guidanceAction')}
-                    description={t('home.guidanceDesc')}
-                    actionLabel={t('home.guidanceChat')}
-                    onPress={() => router.push({ pathname: '/(app)/guidance', params: { mode: 'text' } })}
-                  />
-                </View>
-                <View style={styles.toolCell}>
-                  <FeatureCard
-                    icon="school-outline"
-                    tone="success"
-                    title={t('home.learningPlanAction')}
-                    description={t('home.learningPlanDesc')}
-                    actionLabel={t('home.navLearning')}
-                    onPress={() => router.push('/(app)/learning-journey')}
-                  />
-                </View>
-                <View style={styles.toolCell}>
-                  <FeatureCard
-                    icon="mic-outline"
-                    tone="violet"
-                    title={t('home.interviewAction')}
-                    description={t('home.interviewDesc')}
-                    actionLabel={t('home.interviewAction')}
-                    onPress={() => router.push('/(app)/interviews')}
-                  />
-                </View>
-                <View style={styles.toolCell}>
-                  <FeatureCard
-                    icon="ribbon-outline"
-                    tone="primary"
-                    title={t('home.passportTitle')}
-                    description={t('home.passportDesc')}
-                    actionLabel={t('home.passportTitle')}
-                    onPress={() => router.push('/(app)/skills-passport')}
-                  />
-                </View>
-                <View style={styles.toolCell}>
-                  <FeatureCard
-                    icon="compass-outline"
-                    tone="violet"
-                    title={t('home.opportunitiesDiscoverTitle')}
-                    description={t('home.opportunitiesDiscoverDesc')}
-                    actionLabel={t('home.navExplore')}
-                    onPress={() => openExploreDestination({ savedOnly: false })}
-                  />
-                </View>
-                <View style={styles.toolCell}>
-                  <FeatureCard
-                    icon="person-outline"
-                    tone="neutral"
-                    title={t('home.resumeProfileTitle')}
-                    description={t('home.resumeProfileDesc')}
-                    actionLabel={t('home.navProfile')}
-                    onPress={() => openProfileDestination({ section: 'overview' })}
-                  />
-                </View>
-              </View>
             </View>
 
             {/* SECTION 3: RECOMMENDED OPPORTUNITIES */}
@@ -1703,14 +1639,16 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.85)',
   },
   heroCtaRow: {
-    flexWrap: 'wrap',
+    flexWrap: 'nowrap',
     gap: 10,
     marginTop: 4,
   },
   heroGoldBtn: {
     borderRadius: masariRadii.md,
     backgroundColor: '#D4AF67',
-    paddingHorizontal: 14,
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 8,
     paddingVertical: 10,
     alignItems: 'center',
     gap: 6,
@@ -1720,7 +1658,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.28)',
     backgroundColor: 'rgba(255, 255, 255, 0.10)',
-    paddingHorizontal: 14,
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 8,
     paddingVertical: 10,
     alignItems: 'center',
     gap: 6,

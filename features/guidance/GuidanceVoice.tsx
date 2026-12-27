@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, PrimaryButton, SecondaryButton, StatusBadge } from '@/components/ui';
+import { AppText, PrimaryButton, SecondaryButton, TouchTarget } from '@/components/ui';
 import { publicConfig } from '@/config/env';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { getPreparedFirebaseAuth } from '@/lib/firebaseAuth';
@@ -35,7 +35,7 @@ const copy = {
   },
 };
 
-export default function GuidanceVoice({ threadId, language, onExit }: { threadId: string; language: string; onExit: () => void }) {
+export default function GuidanceVoice({ threadId, language, onExit }: { threadId: string; language: string; onExit: (typeMessage?: boolean) => void }) {
   const lang = language.startsWith('ar') ? 'ar' : 'en';
   const t = copy[lang];
   const { colors } = useAppTheme();
@@ -73,13 +73,13 @@ export default function GuidanceVoice({ threadId, language, onExit }: { threadId
     };
   }, [lang, threadId]);
 
-  const exit = useCallback(async () => {
+  const exit = useCallback(async (typeMessage = false) => {
     const session = current.current;
     if (exiting.current || !session) return;
     exiting.current = true;
     const saved = await session.finish();
     if (current.current !== session) return;
-    if (saved) onExit(); else exiting.current = false;
+    if (saved) onExit(typeMessage); else exiting.current = false;
   }, [onExit]);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { void exit(); return true; });
@@ -89,14 +89,11 @@ export default function GuidanceVoice({ threadId, language, onExit }: { threadId
   const busy = state.status === 'permission' || state.status === 'connecting' || state.status === 'saving';
   const status = active ? (state.speaking ? t.speaking : state.muted ? t.muted : t.listening) : t[state.status];
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, { direction: lang === 'ar' ? 'rtl' : 'ltr' }]}>
-      <StatusBadge
-        tone={active ? (state.speaking ? 'violet' : 'success') : 'neutral'}
-        icon={state.speaking ? 'volume-high-outline' : active && !state.muted ? 'mic-outline' : 'mic-off-outline'}
-        label={t.title}
-      />
-      <View style={[styles.orb, masariShadows.elevated, { backgroundColor: state.speaking ? masariColors.softLavender : colors.accentSoft, borderColor: active ? colors.accent : colors.border }]}>
-        {busy ? <ActivityIndicator color={colors.accent} size="large" /> : <Ionicons name={state.speaking ? 'volume-high' : active && !state.muted ? 'mic' : 'mic-off'} size={48} color={state.speaking ? masariColors.violet : colors.accent} />}
+    <View style={[styles.screen, { direction: lang === 'ar' ? 'rtl' : 'ltr' }]}>
+    <ScrollView contentContainerStyle={styles.page}>
+      <AppText variant="caption" accessibilityRole="header" style={styles.center}>{t.title}</AppText>
+      <View style={[styles.orb, { backgroundColor: state.speaking ? '#8eafff' : active && !state.muted ? '#557fdd' : '#666e86' }]}>
+        {busy ? <ActivityIndicator color="white" size="large" /> : <Ionicons name={state.speaking ? 'volume-high' : active && !state.muted ? 'pulse' : 'mic-off'} size={38} color="white" />}
       </View>
       <AppText variant="subtitle" weight="700" accessibilityLiveRegion="polite" style={styles.center}>{status}</AppText>
       <AppText variant="bodySmall" muted style={styles.center}>{t.hint}</AppText>
@@ -107,21 +104,39 @@ export default function GuidanceVoice({ threadId, language, onExit }: { threadId
         </View>
       ) : null}
       <View style={styles.actionsCol}>
-        {active && <PrimaryButton icon={state.muted ? 'mic-outline' : 'mic-off-outline'} label={state.muted ? t.unmute : t.mute} onPress={() => current.current?.mute()} />}
         {['denied', 'error', 'paused'].includes(state.status) && <PrimaryButton icon="refresh-outline" label={t.retry} onPress={() => { void current.current?.start(); }} />}
-        {state.status !== 'saving' && <SecondaryButton label={state.status === 'unsaved' ? t.retrySave : t.exit} onPress={() => { void exit(); }} />}
+        {state.status === 'unsaved' && <SecondaryButton label={t.retrySave} onPress={() => { void exit(); }} />}
         {state.status === 'unsaved' && <SecondaryButton destructive label={t.discard} onPress={() => Alert.alert(t.discard, t.unsaved, [
           { text: t.cancel, style: 'cancel' }, { text: t.discard, style: 'destructive', onPress: onExit },
         ])} />}
       </View>
     </ScrollView>
+    <View style={styles.dock}>
+      <TouchTarget accessibilityLabel={lang === 'ar' ? 'كتابة رسالة' : 'Type a message'}
+        disabled={state.status === 'saving'} onPress={() => { void exit(true); }} style={styles.typeButton}>
+        <Ionicons name="chatbox-outline" size={19} color={masariColors.textPrimary} />
+        <AppText style={styles.dockLabel}>{lang === 'ar' ? 'كتابة' : 'Type'}</AppText>
+      </TouchTarget>
+      <TouchTarget accessibilityLabel={state.muted ? t.unmute : t.mute} disabled={!active} onPress={() => current.current?.mute()}>
+        <Ionicons name={state.muted || !active ? 'mic-off-outline' : 'mic-outline'} size={22} color={masariColors.textPrimary} />
+      </TouchTarget>
+      <TouchTarget accessibilityLabel={t.exit} disabled={state.status === 'saving'} onPress={() => { void exit(); }} style={styles.close}>
+        <Ionicons name="close" size={22} color="white" />
+      </TouchTarget>
+    </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: masariColors.background },
+  dock: { marginHorizontal: 16, marginVertical: 8, padding: 4, borderRadius: 30, flexDirection: 'row', alignItems: 'center', backgroundColor: masariColors.surface, borderWidth: 1, borderColor: masariColors.borderStrong },
+  typeButton: { flex: 1, flexDirection: 'row', gap: 10, justifyContent: 'flex-start', paddingHorizontal: 14 },
+  dockLabel: { color: masariColors.textPrimary },
+  close: { borderRadius: 24, backgroundColor: '#3268c9' },
   page: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   orb: { width: 120, height: 120, borderRadius: 60, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   captions: { width: '100%', maxWidth: 440, gap: 10, borderRadius: masariRadii.lg, borderWidth: 1, borderColor: masariColors.border, padding: 16 },
   actionsCol: { width: '100%', maxWidth: 340, gap: 10, marginTop: 8 },
-  center: { textAlign: 'center', maxWidth: 340 },
+  center: { textAlign: 'center', maxWidth: 340, color: masariColors.textPrimary },
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { TouchTarget } from '@/components/ui/TouchTarget';
@@ -19,13 +19,15 @@ export function SectionHeader({
 }: SectionHeaderProps): React.JSX.Element {
   const locale = useAppLocale();
 
+  const {width,fontScale}=useWindowDimensions();
+  const stacked=!!actionLabel && width/fontScale<350;
   return (
-    <View style={[styles.row, { flexDirection: locale.rowDirection }]}>
+    <View style={[styles.row, { flexDirection: stacked ? 'column' : locale.rowDirection, alignItems: stacked ? 'stretch' : 'center' }]}>
       <AppText
         variant="title"
         weight="700"
-        numberOfLines={1}
-        style={[styles.title, { textAlign: locale.textAlignStart }]}>
+        accessibilityRole="header"
+        style={[styles.title, { flex: stacked ? 0 : 1, textAlign: locale.textAlignStart }]}>
         {title}
       </AppText>
       {actionLabel && onActionPress ? (
@@ -34,7 +36,7 @@ export function SectionHeader({
           accessibilityLabel={actionLabel}
           onPress={onActionPress}
           style={styles.actionBtn}>
-          <AppText variant="bodySmall" weight="600" style={styles.actionText}>
+          <AppText variant="bodySmall" weight="600" style={[styles.actionText,{textAlign:locale.textAlignStart}]}>
             {actionLabel}
           </AppText>
         </TouchTarget>
@@ -56,7 +58,7 @@ const styles = StyleSheet.create({
     color: masariColors.textPrimary,
   },
   actionBtn: {
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: 6,
     justifyContent: 'center',
   },

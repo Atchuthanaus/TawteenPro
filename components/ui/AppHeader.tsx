@@ -79,7 +79,6 @@ export function AppHeader({
             <AppText
               variant="caption"
               weight="600"
-              numberOfLines={1}
               style={[styles.subtitle, { textAlign: locale.textAlignStart }]}>
               {subtitle}
             </AppText>
@@ -87,7 +86,6 @@ export function AppHeader({
           <AppText
             variant="subtitle"
             weight="700"
-            numberOfLines={1}
             accessibilityRole="header"
             style={[styles.title, { textAlign: locale.textAlignStart }]}>
             {title}

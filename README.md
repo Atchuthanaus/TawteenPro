@@ -4,6 +4,24 @@ Native Android and iOS mobile application for **Masari** (Career Compass UAE), b
 
 > **Current scope:** Native authentication, onboarding, dashboard/opportunity discovery, learning routes and profile management are implemented. The larger personalized Explore intelligence and continuously deployed monitoring specification remains a separate, unfinished phase.
 
+### First visit and personalised workspace
+
+The first visit to the signed-in workspace on a device offers a four-step English or Arabic guide. Skip or finish it to dismiss it for that account; replay it from Settings. The guide is optional. Education level and career interests are still mandatory in voice and manual onboarding. Masari does not use age as a substitute for a qualification.
+
+Home and Explore filter recommendations for the saved educational stage, including specialist results. General opportunities without a clear stage restriction can still appear. A match is not an official eligibility decision. Previously saved items remain available even if the profile changes. Learning prepares up to three editable course outlines from the student's selected roles, interests and goals; reviewing a suggestion does not enrol the student or start paid generation.
+
+### Sidebar practice and task tools
+
+Workplace Experience Lab offers three workplace decisions with feedback. Career Play runs a three-question quiz with a score and replay. Rewards shows practice badges earned by finishing the scenarios, completing a quiz, or scoring a perfect round. Virtual Workspace lets students add, check off, reopen and remove personal tasks. Practice progress and tasks are saved separately for each signed-in account on this device, not synced to other devices. All four destinations are available from the sidebar and workspace search.
+
+### Student workflows in the mobile app
+
+- **Learning → Free lesson** opens a bilingual, offline lesson with an interactive knowledge check. **Learning paths** opens career recommendations and lets students create a path and update topic progress. **AI Lecture Studio** lets students save a draft, confirm generation, follow the job and open available artifacts through the native share sheet.
+- **Applications** lets students start tracking a saved opportunity and update its stage. These are student-maintained records, not submissions to employers. **Watch latest matches** refreshes the existing matched feed while this screen is open; it does not run paid specialist searches. Backend source ingestion is a separate scheduled operation.
+- **Nafis** displays verified programme records and links to official applications where the backend supplies an active intake. The official portal handles eligibility and submission.
+- **Career Branding → Résumé** provides ATS feedback, evidence review, job-description matching, version history, and PDF/DOCX export of tailored versions. **Portfolio** exports a private text file through the device share sheet; it does not publish a website.
+- **Skill Retention** lets students schedule reviews of completed lessons. **Settings → Reminders on this device** configures review alerts and deadline notices for saved opportunities. Native alerts require device permission; schedules are scoped to the signed-in account. No cloud push service is provisioned by this mobile release.
+
 ### Light workspace and onboarding
 
 Home, Explore, Learning, and Profile use a shared light palette and a labeled Create action. After sign-in, an incomplete profile opens voice onboarding directly, without a setup-method menu. Microphone access still requires device permission, and students can switch to typing. New students hear a brief introduction in the selected language; returning students resume from missing details. Masari asks one question at a time and explains how education and career interests help tailor learning and suggest relevant opportunities, including Nafis programmes. Suggestions are not eligibility decisions. Optional work history, skills and documents remain in Profile.
@@ -16,7 +34,7 @@ Home, Explore, Learning, and Profile use a shared light palette and a labeled Cr
 
 Students can ask in Arabic or English and specify a different reply language. Attach a reference or take a photo, confirm sharing, then ask a question about it. References remain in that conversation until removed. The career explorer saves mind maps, role comparisons, checklists and optional Gemini illustrations. History supports search, rename, delete, and editing remembered preferences. Live vacancy searches and Nafis answers depend on the configured backend and evidence providers.
 
-Tap **+ → Chat for guidance**, or hold **+** for hands-free guidance. Releasing the button does not stop the microphone. Switch to text to read the transcript or continue typing in the same thread. **History** belongs to the signed-in account, not the device.
+Tap **+ → Chat for guidance**, or hold **+** for hands-free guidance. In the chat composer, tap **+** for attachments or tap the waveform next to an empty draft to start live voice. During a call, **Type** returns to the text composer, the microphone toggles mute, and **×** returns to the conversation. Releasing the button does not stop the microphone. Switch to text to read the transcript or continue typing in the same thread. **History** belongs to the signed-in account, not the device.
 
 ### Live Interview Studio
 
@@ -47,7 +65,7 @@ In Learning, **Create course** opens the planning form. Existing journeys appear
 
 ### Existing learning features
 
-Learning opens with a contextual resume action based on the student's saved journey and last visited lesson. Lessons have separate reading, study tools, and reference views. The Study library groups saved outputs by journey and lesson, and Back returns to the originating viewer. The labeled Create menu opens interviews, guidance, or plan setup. The upper-right Skills Passport opens current active skills with evidence counts, career-associated targets absent from the active passport, and goals grouped by study journey. Missing evidence is not proof of missing ability. Setup supports custom goals, proficiency, tools, multiple focus areas, daily time and instructions; generation starts after review. Each detail view shows its current week, expandable curriculum, topic study tools and historical materials. Generated resource names open a separate screen from either a lesson or its history. Flashcards reveal one answer at a time, mind maps group examples under their concepts, and notes, exercises, projects and quizzes have layouts specific to their content. PDF and PowerPoint files use the device’s file viewer; videos show generation status and play on the resource screen when ready. All requests use the authenticated API client and owner-specific query keys. These routes require the matching updated backend; they are not part of the earlier Cloud Run revision.
+Learning opens with a contextual resume action based on the student's saved journey and last visited lesson. Lessons have separate reading, study tools, and reference views. The Study library groups saved outputs by journey and lesson, and Back returns to the originating viewer. The labeled Create menu opens interviews, guidance, or plan setup. The Skills Passport card in the Learning tab shows current active skills with evidence counts, career-associated targets absent from the active passport, and goals grouped by study journey. Missing evidence is not proof of missing ability. Setup supports custom goals, proficiency, tools, multiple focus areas, daily time and instructions; generation starts after review. Each detail view shows its current week, expandable curriculum, topic study tools and historical materials. Generated resource names open a separate screen from either a lesson or its history. Flashcards reveal one answer at a time, mind maps group examples under their concepts, and notes, exercises, projects and quizzes have layouts specific to their content. PDF and PowerPoint files use the device’s file viewer; videos show generation status and play on the resource screen when ready. All requests use the authenticated API client and owner-specific query keys. These routes require the matching updated backend; they are not part of the earlier Cloud Run revision.
 
 ## 1. Architecture & Technology Stack
 
@@ -180,7 +198,7 @@ npm start
 Copy `.env.example` to `.env.local` (which is gitignored) and configure only **public** `EXPO_PUBLIC_*` client values:
 
 - `EXPO_PUBLIC_API_BASE_URL` — Base HTTPS URL of the FastAPI backend (never hardcoded in source code; defaults to unconfigured placeholder so zero accidental live requests occur).
-- `EXPO_PUBLIC_API_TIMEOUT_MS` — Request timeout in milliseconds (default `20000`).
+- `EXPO_PUBLIC_API_TIMEOUT_MS` — Default request timeout in milliseconds (`20000`). The initial Google session exchange waits at least 60 seconds to accommodate backend cold starts.
 - `EXPO_PUBLIC_APP_ENV` — `development`, `staging`, or `production`.
 - `EXPO_PUBLIC_FIREBASE_*` — Public Firebase client identifiers for future Google Sign-In integration (leave blank during foundation setup).
 

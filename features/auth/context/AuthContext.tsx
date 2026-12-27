@@ -10,6 +10,8 @@ import React, {
 } from 'react';
 import { Platform } from 'react-native';
 
+import { StudentReminderSync } from '@/components/StudentReminderSync';
+import { studentReminders } from '@/services/studentReminders';
 import { apiClient } from '@/services/apiClient';
 import { authApi } from '@/services/authApi';
 import {
@@ -78,7 +80,12 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
     let active = true;
     apiClient.setTokenProvider(() => controller.getValidIdToken());
     apiClient.setLanguageProvider(() => usePreferencesStore.getState().appLanguage);
-    const unsubscribe = controller.subscribe(setSnapshot);
+    const unsubscribe = controller.subscribe(next => {
+      if (next.status !== 'initializing' || next.isSigningOut) {
+        void studentReminders.bind(next.status === 'authenticated' && !next.isSigningOut ? next.session?.uid ?? null : null);
+      }
+      setSnapshot(next);
+    });
     void usePreferencesStore
       .getState()
       .hydratePreferences()
@@ -144,7 +151,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
   }, []);
 
   const signOut = useCallback(async () => {
-    await controller.signOut();
+    await Promise.all([controller.signOut(), studentReminders.bind(null)]);
   }, [controller]);
 
   const retryInitialization = useCallback(async () => {
@@ -197,7 +204,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.JSX.Element
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}><StudentReminderSync />{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

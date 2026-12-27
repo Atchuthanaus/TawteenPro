@@ -20,6 +20,8 @@ export interface VerifiedOpportunityItem {
   readonly eligibility?: string | null;
   readonly eligibility_status?: string;
   readonly required_skills?: readonly string[];
+  readonly required_education?: readonly string[];
+  readonly required_graduation_status?: readonly string[];
   readonly required_qualifications?: readonly string[];
   readonly compensation_or_funding?: string | null;
   readonly verified_compensation?: string | null;
