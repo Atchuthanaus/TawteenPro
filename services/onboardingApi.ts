@@ -102,6 +102,26 @@ export const onboardingApi = {
     readonly studentConsent: boolean;
     readonly guardianConsent: boolean;
   }): Promise<UploadedCvSummary> {
+    const cvUploadOptions = (fileUri: string) => ({
+      fileUri,
+      fieldName: 'file',
+      filename: params.name,
+      mimeType: params.mimeType,
+      parameters: {
+        age: String(params.age),
+        student_consent: String(params.studentConsent),
+        guardian_consent: String(params.guardianConsent),
+      },
+      maxBytes: 5 * 1024 * 1024,
+      timeoutMs: 45_000,
+    });
+    if (!FileSystem.cacheDirectory && /^(blob|data):/.test(params.uri)) {
+      // Web: browsers have no device cache; the picker's blob: URI is uploaded directly.
+      const res = await apiClient.uploadMultipart<{
+        readonly document: UploadedCvSummary;
+      }>('/api/v1/cvs', cvUploadOptions(params.uri));
+      return res.document;
+    }
     // Native multipart uses the local basename, not the name reported by the picker.
     if (!FileSystem.cacheDirectory) throw new Error('Device cache is unavailable.');
     const directory = `${FileSystem.cacheDirectory}resume-${randomUUID()}/`;

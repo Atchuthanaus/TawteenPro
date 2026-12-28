@@ -55,6 +55,8 @@ These are settings outside this repository. Nothing secret goes in the code.
 | Firebase session | SecureStore (keychain) | Firebase browser storage, IndexedDB (`lib/firebaseAuth.web.ts`) |
 | Backend token | SecureStore (keychain) | `sessionStorage`, cleared when the tab closes (`services/secureTokenStorage.web.ts`) |
 | Live voice and Live Interview Studio | Native duplex audio module | Shown as unavailable; the module is native-only |
+| File uploads (résumé, photo, guidance attachments) | Native multipart upload | Browser `FormData` upload (`services/apiClient.ts`, `services/onboardingApi.ts`) |
+| Opening generated PDF / PowerPoint / lecture files | Device file viewer | Not yet supported: these screens save to device storage, which browsers don't have |
 | Reminders | Local notifications | Not scheduled (already skipped by `services/studentReminders.ts`) |
 | Everything else | — | Same screens and code |
 
