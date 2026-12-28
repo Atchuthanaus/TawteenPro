@@ -2,6 +2,8 @@
 
 Native Android and iOS mobile application for **Masari** (Career Compass UAE), built with **Expo SDK 58**, **React Native 0.88**, **TypeScript 6.0 (strict mode)**, **Expo Router**, **Firebase Authentication**, and the deployed **FastAPI Cloud Run** backend.
 
+> **Web, Mac and iPhone:** the app also builds for the web (Chrome, and Safari or Chrome on Mac) with `npm run web`. See [WEB_AND_APPLE.md](WEB_AND_APPLE.md) for setup, what differs on the web, and the iPhone/iPad plan.
+
 > **Current scope:** Native authentication, onboarding, dashboard/opportunity discovery, learning routes and profile management are implemented. The larger personalized Explore intelligence and continuously deployed monitoring specification remains a separate, unfinished phase.
 
 ### First visit and personalised workspace
