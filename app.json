@@ -11,8 +11,7 @@
     ],
     "platforms": [
       "ios",
-      "android",
-      "web"
+      "android"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -38,9 +37,7 @@
     "android": {
       "package": "ae.masari.mobile",
       "versionCode": 2,
-      "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
-      ],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
@@ -129,15 +126,6 @@
     ],
     "experiments": {
       "typedRoutes": true
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "single",
-      "favicon": "./assets/icon.png",
-      "name": "TawteenPro",
-      "shortName": "TawteenPro",
-      "themeColor": "#FFFFFF",
-      "backgroundColor": "#FFFFFF"
     }
   }
 }

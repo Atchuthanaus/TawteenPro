@@ -1,5 +1,4 @@
 import * as FileSystem from 'expo-file-system/legacy';
-import { Platform } from 'react-native';
 
 import { isApiBaseUrlConfigured, publicConfig } from '@/config/env';
 import { secureTokenStorage } from '@/services/secureTokenStorage';
@@ -239,10 +238,6 @@ export class TypedApiClient {
       });
     }
 
-    if (Platform.OS === 'web') {
-      return this.uploadMultipartWeb<TResponse>(baseUrl, path, options);
-    }
-
     const normalizedUri =
       options.fileUri.startsWith('file://') ||
       options.fileUri.startsWith('content://')
@@ -379,106 +374,6 @@ export class TypedApiClient {
       if (timeoutHandle !== undefined) {
         clearTimeout(timeoutHandle);
       }
-    }
-  }
-  /**
-   * Web (Chrome / Safari) upload. expo-file-system has no browser upload, and pickers
-   * on the web return blob: or data: URIs, so read the file with fetch and send FormData.
-   */
-  private async uploadMultipartWeb<TResponse>(
-    baseUrl: string,
-    path: string,
-    options: MultipartUploadOptions,
-  ): Promise<TResponse> {
-    const maxBytes = options.maxBytes ?? 10 * 1024 * 1024;
-    let blob: Blob;
-    try {
-      blob = await (await fetch(options.fileUri)).blob();
-    } catch {
-      throw new ApiClientError({
-        message: 'The selected file could not be read.',
-        status: 422,
-        code: 'file_missing',
-      });
-    }
-    if (blob.size <= 0) {
-      throw new ApiClientError({ message: 'The selected file is empty.', status: 422, code: 'file_missing' });
-    }
-    if (blob.size > maxBytes) {
-      throw new ApiClientError({
-        message: `The file exceeds the ${maxBytes / (1024 * 1024)} MiB upload limit.`,
-        status: 413,
-        code: 'file_too_large',
-      });
-    }
-
-    const form = new FormData();
-    for (const [key, value] of Object.entries(options.parameters ?? {})) {
-      form.append(key, value);
-    }
-    const typed = blob.type ? blob : new Blob([blob], { type: options.mimeType });
-    form.append(options.fieldName, typed, options.filename ?? 'upload');
-
-    const appLanguage = options.appLanguage ?? this.languageProvider();
-    const headers: Record<string, string> = {
-      Accept: 'application/json',
-      'Accept-Language': appLanguage === 'ar' ? 'ar-AE,ar;q=0.9' : 'en-AE,en;q=0.9',
-    };
-    const token = await this.tokenProvider();
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 90_000);
-    try {
-      const response = await fetch(buildUrl(baseUrl, path), {
-        method: 'POST',
-        headers,
-        body: form,
-        signal: controller.signal,
-      });
-      const text = await response.text();
-      let parsedBody: unknown = undefined;
-      if (text.trim().length > 0) {
-        try {
-          parsedBody = JSON.parse(text);
-        } catch {
-          parsedBody = text;
-        }
-      }
-      if (!response.ok) {
-        if (isApiErrorEnvelope(parsedBody)) {
-          throw new ApiClientError({
-            message: parsedBody.error.message,
-            status: response.status,
-            code: parsedBody.error.code,
-            payload: parsedBody.error,
-          });
-        }
-        throw new ApiClientError({
-          message: `Upload failed with HTTP ${response.status}.`,
-          status: response.status,
-          code: response.status === 401 ? 'unauthorized' : 'http_error',
-        });
-      }
-      return parsedBody as TResponse;
-    } catch (error) {
-      if (error instanceof ApiClientError) throw error;
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new ApiClientError({
-          message: 'Upload timed out before receiving a server response.',
-          status: 408,
-          code: 'request_timeout',
-        });
-      }
-      throw new ApiClientError({
-        message: 'Unable to connect. Check your internet connection.',
-        status: 0,
-        code: 'network_error',
-      });
-    } finally {
-      clearTimeout(timer);
     }
   }
 }
