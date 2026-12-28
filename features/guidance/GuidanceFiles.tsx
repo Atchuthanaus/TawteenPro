@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, View } from 'react-native';
 import { AppText, SecondaryButton } from '@/components/ui';
 import { apiClient } from '@/services/apiClient';
 import type { AppLanguage } from '@/types/i18n';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 type RefFile = { id: string; label: string };
 type Selected = { uri: string; name: string; mime: string };
@@ -25,7 +26,7 @@ export default function GuidanceFiles({threadId, language}: {threadId: string; l
   async function act(fn: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError('');
-    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : 'Unavailable'); }
+    try { await fn(); } catch (e) { setError(friendlyErrorMessage(e)); }
     finally { setBusy(false); lock.current = false; }
   }
   const pick = () => act(async () => {

@@ -19,6 +19,7 @@ import type {
   MasariStudentProfile,
   UploadedCvSummary,
 } from '@/types/onboarding';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export default function ManualOnboardingScreen(): React.JSX.Element {
   const { t } = useTranslation('common');
@@ -54,7 +55,7 @@ export default function ManualOnboardingScreen(): React.JSX.Element {
     } catch (error) {
       setErrorMsg(
         error instanceof Error && error.message
-          ? error.message
+          ? friendlyErrorMessage(error)
           : '__UNEXPECTED__',
       );
     } finally {
@@ -84,7 +85,7 @@ export default function ManualOnboardingScreen(): React.JSX.Element {
         fetchedUidRef.current = userUid;
         setErrorMsg(
           error instanceof Error && error.message
-            ? error.message
+            ? friendlyErrorMessage(error)
             : '__UNEXPECTED__',
         );
       })

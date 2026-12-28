@@ -8,6 +8,7 @@ import { homepageApi } from '@/services/homepageApi';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 
 import { forEducation } from './educationFit';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export function OpportunityWatch() {
   const { isRTL } = useAppLocale();
@@ -49,7 +50,7 @@ export function OpportunityWatch() {
               : 'Your matched feed refreshes every minute while this screen is open.'}
           </AppText>
           {result.error && (
-            <AppText accessibilityRole="alert">{result.error.message}</AppText>
+            <AppText accessibilityRole="alert">{friendlyErrorMessage(result.error)}</AppText>
           )}
           {forEducation(result.data?.results ?? [],level).map((o) => (
             <AppText key={o.id}>{o.title}</AppText>
@@ -93,7 +94,7 @@ export function NafisProgrammes() {
       )}
       {result.error && (
         <>
-          <AppText accessibilityRole="alert">{result.error.message}</AppText>
+          <AppText accessibilityRole="alert">{friendlyErrorMessage(result.error)}</AppText>
           <SecondaryButton
             label={isRTL ? 'إعادة المحاولة' : 'Retry'}
             onPress={() => void result.refetch()}

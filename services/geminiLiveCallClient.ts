@@ -274,7 +274,7 @@ export class GeminiLiveCallController {
         errorMessage:
           error instanceof Error
             ? error.message
-            : 'Unable to start a secure voice session with Masari.',
+            : 'Unable to start a secure voice session with TawteenPro.',
       });
       return false;
     }
@@ -394,7 +394,7 @@ export class GeminiLiveCallController {
                 micLevel: 0,
                 speakerLevel: 0,
                 errorMessage:
-                  'Voice connection timed out before Masari could respond. Tap Retry or complete your profile manually.',
+                  'Voice connection timed out before TawteenPro could respond. Tap Retry or complete your profile manually.',
               });
             }
             finish(false);
@@ -551,7 +551,7 @@ export class GeminiLiveCallController {
             status: 'error',
             errorMessage: String(
               msg.message ??
-                'Masari voice connection encountered an error. Your saved progress is preserved.',
+                'TawteenPro voice connection encountered an error. Your saved progress is preserved.',
             ),
           });
           finish(false);

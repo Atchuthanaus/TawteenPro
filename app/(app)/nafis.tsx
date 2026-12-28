@@ -19,6 +19,7 @@ import { homepageApi } from '@/services/homepageApi';
 import { NafisProgrammes } from '@/features/home/OpportunityTools';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii, masariShadows, resolveSansFontFamily } from '@/styles/tokens';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export default function NafisNavigatorScreen(): React.JSX.Element {
   const { t } = useTranslation('common');
@@ -45,7 +46,7 @@ export default function NafisNavigatorScreen(): React.JSX.Element {
       });
       setAnalysis(res.reply);
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('errors.unexpected'));
+      setError(friendlyErrorMessage(err));
     } finally {
       setLoading(false);
     }

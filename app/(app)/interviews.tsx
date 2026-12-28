@@ -24,6 +24,7 @@ import { useAppLocale } from '@/hooks/useAppLocale';
 import { apiClient } from '@/services/apiClient';
 import { onboardingApi } from '@/services/onboardingApi';
 import { masariColors as c, masariRadii, masariShadows, resolveSansFontFamily } from '@/styles/tokens';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 const base = '/api/v1/interviews';
 type Role = { title: string; reason: string; opportunity_id: string | null };
@@ -129,7 +130,7 @@ function Workspace(): React.JSX.Element {
       try {
         await fn();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Unavailable');
+        setError(friendlyErrorMessage(e));
       } finally {
         gate.delete('pending');
         setBusy(false);

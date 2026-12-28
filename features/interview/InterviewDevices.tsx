@@ -5,6 +5,7 @@ import { Alert, AppState, View } from 'react-native';
 import { AppText, SecondaryButton } from '@/components/ui';
 import { apiClient } from '@/services/apiClient';
 import { nativeLiveAudioEngineAdapter as audio } from '@/services/liveAudioBridge';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export default function InterviewDevices({sessionId,ar,live,onTranscript}:{sessionId:string;ar:boolean;live:boolean;onTranscript:(s:string)=>void}) {
   const [phase,setPhase]=useState<'idle'|'mic'|'speaking'|'busy'>('idle');
@@ -19,7 +20,7 @@ export default function InterviewDevices({sessionId,ar,live,onTranscript}:{sessi
     const sub=AppState.addEventListener('change',s=>{if(s==='background'){stop();setCamera(false);setPhase('idle');}});
     return ()=>{stop();sub.remove();};},[release]);
   async function run(action:(id:number)=>Promise<void>){if(lock.current)return;lock.current=true;const id=++epoch.current;setNotice('');setPhase('busy');
-    try{await action(id);}catch(e){if(id===epoch.current){await release();setNotice(e instanceof Error?e.message:'Unavailable');setPhase('idle');}}
+    try{await action(id);}catch(e){if(id===epoch.current){await release();setNotice(friendlyErrorMessage(e));setPhase('idle');}}
     finally{if(id===epoch.current)lock.current=false;}}
   async function startAudio(id:number){if(!audio.isAvailable()||!await audio.requestMicrophonePermission())throw new Error(ar?'الميكروفون غير متاح':'Microphone permission and a native mobile build are required.');
     if(id!==epoch.current)return false; ownsAudio.current=true;

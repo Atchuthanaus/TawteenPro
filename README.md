@@ -1,6 +1,8 @@
-# Masari (Career Compass UAE) — Native Mobile Application
+# TawteenPro (formerly Masari / Career Compass UAE) — Native Mobile Application
 
 Native Android and iOS mobile application for **Masari** (Career Compass UAE), built with **Expo SDK 58**, **React Native 0.88**, **TypeScript 6.0 (strict mode)**, **Expo Router**, **Firebase Authentication**, and the deployed **FastAPI Cloud Run** backend.
+
+> **iPhone and iPad:** see [IOS_BUILD.md](IOS_BUILD.md) for the iOS build steps with EAS and what the team needs to set up.
 
 > **Current scope:** Native authentication, onboarding, dashboard/opportunity discovery, learning routes and profile management are implemented. The larger personalized Explore intelligence and continuously deployed monitoring specification remains a separate, unfinished phase.
 

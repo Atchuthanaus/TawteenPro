@@ -55,6 +55,7 @@ import {
   masariShadows,
 } from '@/styles/tokens';
 import type { MasariStudentProfile } from '@/types/onboarding';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 type ExploreCategoryKey =
   | 'all'
@@ -1287,7 +1288,7 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
                         styles.stepTitle,
                         { textAlign: locale.textAlignStart },
                       ]}>
-                      {n.display_title || n.title || 'Masari'}
+                      {n.display_title || n.title || 'TawteenPro'}
                     </AppText>
                     <AppText
                       variant="caption"
@@ -1448,7 +1449,7 @@ export function AuthenticatedHomeExperience(): React.JSX.Element {
                     await useStudentWorkspaceStore.getState().dismissRecommendation(selectedOpportunity.id);
                     closeOpportunity();
                   } catch (error) {
-                    Alert.alert(t('home.opportunitiesErrorTitle'), error instanceof Error ? error.message : t('errors.unexpected'));
+                    Alert.alert(t('home.opportunitiesErrorTitle'), friendlyErrorMessage(error));
                   } finally { setDismissing(false); }
                 }} />
               </ScrollView>

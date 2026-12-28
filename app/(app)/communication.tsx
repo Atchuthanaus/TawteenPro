@@ -18,6 +18,7 @@ import { useAppLocale } from '@/hooks/useAppLocale';
 import { homepageApi } from '@/services/homepageApi';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii, masariShadows, resolveSansFontFamily } from '@/styles/tokens';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 const SCENARIO_KEYS = ['email', 'intro', 'presentation', 'update'] as const;
 
@@ -47,7 +48,7 @@ export default function CommunicationStudioScreen(): React.JSX.Element {
       });
       setFeedback(res.reply);
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('errors.unexpected'));
+      setError(friendlyErrorMessage(err));
     } finally {
       setLoading(false);
     }

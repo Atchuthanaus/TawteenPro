@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/features';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { apiClient, ApiClientError } from '@/services/apiClient';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 const useCopy = () => {
   const { isRTL } = useAppLocale();
@@ -37,7 +38,7 @@ function Page({ title, children }: React.PropsWithChildren<{ title: string }>) {
 }
 function Failure({ error }: { error: unknown }) {
   return error instanceof Error ? (
-    <AppText accessibilityRole="alert">{error.message}</AppText>
+    <AppText accessibilityRole="alert">{friendlyErrorMessage(error)}</AppText>
   ) : null;
 }
 
