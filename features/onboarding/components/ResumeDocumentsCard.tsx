@@ -11,6 +11,7 @@ import { linkUploadedResume, resumeConsentAge, validateResumeFile } from '@/serv
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii } from '@/styles/tokens';
 import type { MasariStudentProfile, UploadedCvSummary } from '@/types/onboarding';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export function ResumeDocumentsCard({ documents, attachedIds, onProfileSaved, onBusyChange }: {
   readonly documents: readonly UploadedCvSummary[];
@@ -50,7 +51,7 @@ export function ResumeDocumentsCard({ documents, attachedIds, onProfileSaved, on
       setGuardian(false);
       setUploaded(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errors.unexpected'));
+      setError(friendlyErrorMessage(err));
     } finally {
       lock.current = false;
       setStage('idle');
@@ -89,7 +90,7 @@ export function ResumeDocumentsCard({ documents, attachedIds, onProfileSaved, on
       setUploaded(null);
       setSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errors.unexpected'));
+      setError(friendlyErrorMessage(err));
     } finally {
       lock.current = false;
       setStage('idle');

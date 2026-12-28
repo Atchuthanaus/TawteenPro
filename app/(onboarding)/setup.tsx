@@ -13,6 +13,7 @@ import { useAppLocale } from '@/hooks/useAppLocale';
 import { onboardingApi } from '@/services/onboardingApi';
 import { loginScreenPalette } from '@/styles/tokens';
 import type { MasariStudentProfile } from '@/types/onboarding';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export default function OnboardingSetupScreen(): React.JSX.Element | null {
   const { session } = useAuth();
@@ -78,7 +79,7 @@ function ProfileGate(): React.JSX.Element {
         fetchedKeyRef.current = requestKey;
         setStatusLoadError(
           error instanceof Error && error.message
-            ? error.message
+            ? friendlyErrorMessage(error)
             : '__PROFILE_LOAD_ERROR__',
         );
         setIsCheckingStatus(false);

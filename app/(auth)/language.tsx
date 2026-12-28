@@ -58,12 +58,12 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
         <View style={styles.column}>
           <View style={[styles.topSpacer, { minHeight: isCompact ? 12 : 24 }]} />
 
-          {/* Welcoming Masari Mascot & Branding */}
+          {/* Welcoming TawteenPro Mascot & Branding */}
           <View style={styles.brandHeader}>
             <View style={[styles.brandBadge, masariShadows.card]}>
               <Image
                 source={MascotLogoSource}
-                accessibilityLabel="Masari"
+                accessibilityLabel="TawteenPro"
                 resizeMode="contain"
                 style={styles.brandIcon}
               />
@@ -71,7 +71,7 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
             <StatusBadge
               tone="primary"
               icon="sparkles-outline"
-              label={isArabicPreview ? 'مساري للطلبة والخريجين' : 'Masari · UAE Student Companion'}
+              label={isArabicPreview ? 'توطين برو للطلبة والخريجين' : 'TawteenPro · UAE Student Companion'}
             />
           </View>
 
@@ -82,7 +82,7 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
               weight="700"
               accessibilityRole="header"
               style={styles.titleText}>
-              {isArabicPreview ? 'مرحباً بك في مساري' : 'Welcome to Masari'}
+              {isArabicPreview ? 'مرحباً بك في توطين برو' : 'Welcome to TawteenPro'}
             </AppText>
             <AppText variant="body" style={styles.subtitleText}>
               {isArabicPreview
@@ -119,7 +119,7 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
                   English
                 </AppText>
                 <AppText variant="caption" style={styles.optionSub}>
-                  Use Masari in English
+                  Use TawteenPro in English
                 </AppText>
               </View>
               <View
@@ -154,7 +154,7 @@ export default function StartupLanguageSelectionScreen(): React.JSX.Element {
                   العربية
                 </AppText>
                 <AppText variant="caption" style={styles.optionSub}>
-                  استخدم مساري باللغة العربية
+                  استخدم توطين برو باللغة العربية
                 </AppText>
               </View>
               <View

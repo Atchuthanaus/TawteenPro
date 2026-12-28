@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii, masariShadows } from '@/styles/tokens';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 const stages = [
   ['saved', 'Saved', 'محفوظ'],
@@ -106,7 +107,7 @@ export default function ApplicationTrackerScreen(): React.JSX.Element {
         <OpportunityWatch />
         {(save.error || records.error) && (
           <AppText accessibilityRole="alert">
-            {(save.error || records.error)?.message}
+            {friendlyErrorMessage(save.error || records.error)}
           </AppText>
         )}
         {records.isPending ? (

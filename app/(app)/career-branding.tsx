@@ -21,6 +21,7 @@ import { useAppLocale } from '@/hooks/useAppLocale';
 import { homepageApi } from '@/services/homepageApi';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariRadii, masariShadows, resolveSansFontFamily } from '@/styles/tokens';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 type BrandingTab = 'resume' | 'linkedin' | 'cover' | 'portfolio';
 
@@ -62,7 +63,7 @@ function BrandingContent({ owner }: { owner: string }): React.JSX.Element {
       });
       setGeneratedText(res.reply);
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : t('errors.unexpected'));
+      setError(friendlyErrorMessage(err));
     } finally {
       setLoading(false);
     }

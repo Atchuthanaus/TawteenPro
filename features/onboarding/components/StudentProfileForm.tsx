@@ -23,6 +23,7 @@ import type {
   StudentExperienceItem,
   UploadedCvSummary,
 } from '@/types/onboarding';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 const EDUCATION_OPTIONS: readonly EducationLevelCode[] = [
   'secondary_school',
@@ -383,7 +384,7 @@ export function StudentProfileForm({
       afterSave?.();
     } catch (error) {
       setErrorBanner(
-        error instanceof Error ? error.message : t('errors.unexpected'),
+        friendlyErrorMessage(error),
       );
     } finally {
       setIsSavingDraft(false);
@@ -407,7 +408,7 @@ export function StudentProfileForm({
       }
     } catch (error) {
       setErrorBanner(
-        error instanceof Error ? error.message : t('errors.unexpected'),
+        friendlyErrorMessage(error),
       );
     } finally {
       setIsCompleting(false);

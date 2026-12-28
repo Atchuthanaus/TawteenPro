@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export function useBrandingAction(fallback: string) {
   const mounted = useRef(true);
@@ -11,7 +12,7 @@ export function useBrandingAction(fallback: string) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError('');
     try { await action(); }
-    catch (e) { if (active()) setError(e instanceof Error ? e.message : fallback); }
+    catch (e) { if (active()) setError(friendlyErrorMessage(e, fallback)); }
     finally { lock.current = false; if (active()) setBusy(false); }
   }
   return { run, active, busy, error };

@@ -11,7 +11,7 @@ const mime = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-off
 type Source = { format: ExportFormat; path: string } | { format: 'txt'; text: string };
 
 export async function savePrivateFile(source: Source, unavailable: string, active: () => boolean) {
-  const filename = `Masari-${source.format === 'txt' ? 'portfolio' : 'CV'}.${source.format}`;
+  const filename = `TawteenPro-${source.format === 'txt' ? 'portfolio' : 'CV'}.${source.format}`;
   let url = '', headers: Record<string, string> = {};
   if (source.format !== 'txt') {
     // The export POST refreshes the app's token. Never put credentials in a download link.

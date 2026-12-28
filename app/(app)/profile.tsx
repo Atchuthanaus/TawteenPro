@@ -41,6 +41,7 @@ import { onboardingApi } from '@/services/onboardingApi';
 import { useStudentWorkspaceStore } from '@/store/useStudentWorkspaceStore';
 import { masariColors, masariLayout, masariRadii } from '@/styles/tokens';
 import type { MasariStudentProfile } from '@/types/onboarding';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 export interface StudentProfilePaneProps {
   readonly embeddedInWorkspace?: boolean;
@@ -200,12 +201,12 @@ export function StudentProfilePane({
       setPhotoModalStep('options');
     } catch (error) {
       setPhotoActionError(
-        error instanceof Error ? error.message : t('errors.unexpected'),
+        friendlyErrorMessage(error),
       );
     } finally {
       setPhotoMutationBusy(false);
     }
-  }, [handleProfileSynced, photoMutationBusy, t]);
+  }, [handleProfileSynced, photoMutationBusy]);
 
   const handleBottomNavSelect = useCallback(
     (dest: BottomNavDestination) => {

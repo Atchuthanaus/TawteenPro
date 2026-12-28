@@ -3,6 +3,7 @@ import {ActivityIndicator, Alert, ScrollView, TextInput, View} from 'react-nativ
 import {AppText, SecondaryButton} from '@/components/ui';
 import {apiClient} from '@/services/apiClient';
 import {useAppTheme} from '@/hooks/useAppTheme';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 type Row = {id:string; title:string; preview?:string; updated_at?:string; memory?:string; created_at?:string};
 type Props = {language:string; onOpen:(id:string)=>void; onNew:()=>void; onDeleted:(id:string)=>void};
@@ -17,7 +18,7 @@ export default function GuidanceHistory({language,onOpen,onNew,onDeleted}:Props)
     const ctrl=new AbortController();
     const job=mem ? apiClient.request<{memories:Row[];next_offset:number|null}>(`${base}/memories`,{query:{offset:page},signal:ctrl.signal}).then(r=>({items:r.memories,next:r.next_offset})) :
       apiClient.request<{threads:Row[];next_offset:number|null}>(`${base}/history/search`,{method:'POST',body:{query:q,offset:page},signal:ctrl.signal}).then(r=>({items:r.threads,next:r.next_offset}));
-    void job.then(r=>{if(!ctrl.signal.aborted){if(!Array.isArray(r.items))throw new Error(ar?'تعذّر تحميل السجل.':'History could not be loaded.');setRows(r.items);setNext(r.next??null);setError('');}}).catch(e=>{if(!ctrl.signal.aborted)setError(String(e.message));}).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
+    void job.then(r=>{if(!ctrl.signal.aborted){if(!Array.isArray(r.items))throw new Error(ar?'تعذّر تحميل السجل.':'History could not be loaded.');setRows(r.items);setNext(r.next??null);setError('');}}).catch(e=>{if(!ctrl.signal.aborted)setError(friendlyErrorMessage(e));}).finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
     return ()=>ctrl.abort();
   },[ar,mem,q,page,tick]);
   const refresh=()=>{setLoading(true);setPage(0);setTick(x=>x+1);};
@@ -26,7 +27,7 @@ export default function GuidanceHistory({language,onOpen,onNew,onDeleted}:Props)
     setSaving(true);
     try {await apiClient.request(`${base}/${mem?'memories':'threads'}/${row.id}`,remove?{method:'DELETE'}:{method:'PATCH',body:mem?{memory:value.trim()}:{title:value.trim()}});
       setEditing(null); if(remove&&!mem)onDeleted(row.id); refresh();}
-    catch(e){setError(e instanceof Error?e.message:'Unavailable');}finally{setSaving(false);}
+    catch(e){setError(friendlyErrorMessage(e));}finally{setSaving(false);}
   }
   const btn=(label:string,fn:()=>void,disabled=false)=><SecondaryButton compact label={label} disabled={saving||disabled} onPress={fn}/>;
   const inputStyle={padding:12,borderWidth:1,borderRadius:12,borderColor:colors.border,color:colors.textPrimary,textAlign:ar?'right' as const:'left' as const};

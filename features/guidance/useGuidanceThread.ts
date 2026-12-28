@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { apiClient } from '@/services/apiClient';
 import type { AppLanguage } from '@/types/i18n';
+import { friendlyErrorMessage } from '@/utils/friendlyError';
 
 type Summary = { id: string; title: string };
 type Message = { id: string; role: 'user' | 'assistant'; content: string; mode: 'voice' | 'text' };
@@ -21,7 +22,7 @@ export function useGuidanceThread(language: AppLanguage, voiceEntry: boolean) {
     const ctrl = new AbortController(); request.current = ctrl;
     setBusy(true); setError('');
     try { await work(ctrl.signal); }
-    catch (e) { if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : 'Connection failed'); }
+    catch (e) { if (!ctrl.signal.aborted) setError(friendlyErrorMessage(e)); }
     finally { if (request.current === ctrl) { request.current = null; setBusy(false); } }
   }, []);
   const create = async (signal: AbortSignal): Promise<Thread> => ({
